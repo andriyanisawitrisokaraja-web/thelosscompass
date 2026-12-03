@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#082f49">
+<title>The Lost Compass — Petualangan Navigator Sudut</title>
+<style>
+:root{--navy:#082f49;--blue:#075985;--cyan:#67e8f9;--gold:#fbbf24;--cream:#fff7e6;--ink:#123047;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(160deg,#082f49,#0369a1 55%,#67e8f9);min-height:100vh}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 16px;font-weight:750;cursor:pointer;background:var(--gold);color:#422006;box-shadow:0 3px 0 #b45309;transition:.15s}button:hover{transform:translateY(-2px);filter:brightness(1.04)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.secondary{background:#e0f2fe;color:#075985;box-shadow:0 3px 0 #7dd3fc}.darkbtn{background:#164e63;color:white;box-shadow:0 3px 0 #083344}
+.wrap{width:min(1050px,94vw);margin:24px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:white;margin-bottom:14px}.brand{font-weight:900;letter-spacing:1px}.hud{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#ffffffdf;color:#082f49;padding:8px 12px;border-radius:999px;font-weight:800}
+.panel{background:var(--cream);border:3px solid #fde68a;border-radius:24px;padding:clamp(18px,4vw,34px);box-shadow:0 18px 45px #05263c66}
+.hero{text-align:center;overflow:hidden;position:relative}.hero h1{font-size:clamp(2.3rem,7vw,4.7rem);line-height:1;margin:10px 0;color:var(--navy);text-shadow:3px 3px #fcd34d}.hero h2{margin:8px 0;color:#0369a1}.ship{font-size:6rem;filter:drop-shadow(0 8px 4px #94a3b8);animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+.muted{color:#496273}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.center{justify-content:center}.field{padding:12px 14px;border:2px solid #bae6fd;border-radius:12px;width:min(320px,100%);background:white}
+h2,h3{color:var(--navy)}.hidden{display:none!important}.island-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.island{padding:18px;border-radius:18px;background:linear-gradient(150deg,#cffafe,#fef3c7);border:2px solid #7dd3fc;text-align:center}.island .emoji{font-size:3rem}.island.locked{filter:grayscale(1);opacity:.55}.progress{height:12px;background:#dbeafe;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,#0ea5e9,#16a34a);width:0%;transition:width .4s}
+.question{background:white;border:2px solid #bae6fd;border-radius:18px;padding:18px;margin:15px 0}.choices{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.choices button{background:#e0f2fe;color:#075985;box-shadow:0 3px 0 #7dd3fc}.choices button.selected{background:#fde68a;box-shadow:0 3px 0 #d97706}
+.feedback{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:700}.good{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}.hint{background:#e0f2fe;color:#075985}
+.triangle{width:min(430px,100%);height:auto;display:block;margin:12px auto;background:#effaff;border-radius:15px}.formula{background:#082f49;color:#fef3c7;border-radius:14px;padding:14px;margin:12px 0}.formula b{color:#67e8f9}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.matchcard{padding:14px;background:#e0f2fe;border:2px solid #7dd3fc;border-radius:12px;text-align:center;cursor:pointer;font-weight:800}.matchcard.sel{background:#fde68a;border-color:#d97706}.matchcard.done{background:#dcfce7;border-color:#16a34a;cursor:default}
+input.answer{padding:12px;border:2px solid #7dd3fc;border-radius:10px;width:150px}
+footer{text-align:center;color:#e0f2fe;font-size:.85rem;padding:16px}
+@media(max-width:650px){.top{align-items:flex-start;flex-direction:column}.island-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:white}.top,footer,.no-print{display:none!important}.panel{box-shadow:none;border:1px solid #aaa}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">🧭 THE LOST COMPASS</div>
+    <div class="hud" id="hud" aria-live="polite">
+      <span class="pill" id="score">⭐ 0</span><span class="pill" id="lives">❤️❤️❤️</span><span class="pill" id="parts">🧩 0/3</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="start" class="panel hero">
+      <div class="ship">⛵</div>
+      <h1>THE LOST COMPASS</h1><h2>Petualangan Navigator Sudut</h2>
+      <p class="muted">Badai merusak kompas kapalmu. Jelajahi tiga pulau, pecahkan teka-teki trigonometri, dan temukan jalan pulang!</p>
+      <p><label for="team"><b>Nama kelompok navigator</b></label><br><input class="field" id="team" maxlength="35" placeholder="Contoh: Navigator Hebat"></p>
+      <div class="row center"><button onclick="startGame()">MULAI PETUALANGAN</button><button class="secondary" onclick="showHelp()">PETUNJUK</button><button class="darkbtn" onclick="openBook()">📖 BUKU RUMUS</button></div>
+      <p class="muted">👥 4 pemain • ⏱️ ±20 menit • Kelas X / Fase E</p>
+    </section>
+
+    <section id="map" class="panel hidden">
+      <h2>🗺️ Peta Kepulauan Segitiga</h2><p class="muted">Selesaikan pulau secara berurutan untuk mengumpulkan tiga bagian kompas.</p>
+      <div class="progress"><div id="progressBar"></div></div><p id="progressText">Petualangan 0% selesai</p>
+      <div class="island-grid">
+        <article class="island" id="island0"><div class="emoji">⚓</div><h3>Pulau 1</h3><b>Dermaga Segitiga</b><p>Memperbaiki tiang layar</p><button onclick="enterLevel(0)" id="go0">JELAJAHI</button></article>
+        <article class="island locked" id="island1"><div class="emoji">☀️</div><h3>Pulau 2</h3><b>Kuil Matahari</b><p>Membuka gerbang cahaya</p><button disabled id="go1" onclick="enterLevel(1)">TERKUNCI</button></article>
+        <article class="island locked" id="island2"><div class="emoji">🗼</div><h3>Pulau 3</h3><b>Tebing Mercusuar</b><p>Menemukan arah pulang</p><button disabled id="go2" onclick="enterLevel(2)">TERKUNCI</button></article>
+      </div>
+      <div class="row"><button class="darkbtn" onclick="openBook()">📖 Buku Rumus</button><button class="secondary" onclick="showHelp()">Petunjuk</button></div>
+    </section>
+
+    <section id="game" class="panel hidden">
+      <div class="row" style="justify-content:space-between"><div><span class="pill" id="levelTag">PULAU 1</span><h2 id="levelTitle">Dermaga Segitiga</h2></div><button class="secondary no-print" onclick="openBook()">📖 Buku Rumus</button></div>
+      <p id="story" class="muted"></p><div class="progress"><div id="levelBar"></div></div>
+      <div id="challenge"></div>
+      <div id="feedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:space-between;margin-top:18px"><button class="secondary" onclick="backToMap()">← Peta</button><button class="darkbtn" onclick="showHint()">💡 Petunjuk</button></div>
+    </section>
+
+    <section id="end" class="panel hero hidden">
+      <div class="ship">🏆</div><h1 id="endTitle">VICTORY!</h1><h2 id="endSubtitle">The Lost Compass Found!</h2>
+      <p id="endText"></p><div class="formula" id="result"></div>
+      <div class="row center no-print"><button onclick="printResult()">CETAK HASIL</button><button class="secondary" onclick="location.reload()">MAIN LAGI</button></div>
+    </section>
+  </main>
+  <footer>Matematika Kelas X • Belajar trigonometri melalui petualangan</footer>
+</div>
+
+<div id="bookModal" class="hidden" style="position:fixed;inset:0;background:#041b2ddd;z-index:10;padding:3vh 3vw;overflow:auto">
+ <div class="panel" style="max-width:850px;margin:auto">
+  <div class="row" style="justify-content:space-between"><h2>📖 Buku Rumus Navigator</h2><button class="secondary" onclick="closeBook()">TUTUP ✕</button></div>
+  <h3>Perbandingan pada segitiga siku-siku</h3>
+  <svg class="triangle" viewBox="0 0 420 230" role="img" aria-label="Segitiga siku-siku dengan sisi depan, samping, dan miring">
+   <path d="M65 185 L345 185 L345 45 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="4"/><path d="M325 185 L325 165 L345 165" fill="none" stroke="#0369a1" stroke-width="3"/>
+   <text x="180" y="210" font-size="15" fill="#082f49">Sisi samping</text><text x="352" y="120" font-size="14" fill="#082f49">Depan</text><text x="175" y="100" font-size="15" fill="#082f49">Miring</text><text x="78" y="178" font-size="17" fill="#b45309">α</text>
+  </svg>
+  <div class="formula"><b>DeMi</b> → sin α = sisi Depan / sisi Miring<br><b>SaMi</b> → cos α = sisi Samping / sisi Miring<br><b>DeSa</b> → tan α = sisi Depan / sisi Samping</div>
+  <h3>Sudut istimewa</h3>
+  <div style="overflow-x:auto"><table border="1" cellpadding="9" cellspacing="0" style="border-collapse:collapse;width:100%;text-align:center;background:white"><tr><th>Sudut</th><th>sin</th><th>cos</th><th>tan</th></tr><tr><td>0°</td><td>0</td><td>1</td><td>0</td></tr><tr><td>30°</td><td>1/2</td><td>√3/2</td><td>√3/3</td></tr><tr><td>45°</td><td>√2/2</td><td>√2/2</td><td>1</td></tr><tr><td>60°</td><td>√3/2</td><td>1/2</td><td>√3</td></tr><tr><td>90°</td><td>1</td><td>0</td><td>Tidak terdefinisi</td></tr></table></div>
+  <h3>Sudut-sudut berelasi</h3>
+  <div class="formula">sin(180° − α) = sin α<br>cos(180° − α) = −cos α<br>tan(180° − α) = −tan α<br><br>sin(180° + α) = −sin α<br>cos(180° + α) = −cos α<br>tan(180° + α) = tan α<br><br>sin(360° − α) = −sin α<br>cos(360° − α) = cos α<br>tan(360° − α) = −tan α</div>
+  <p class="muted">Ingat tanda fungsi berdasarkan kuadran: Kuadran I semua positif; II hanya sinus positif; III hanya tangen positif; IV hanya cosinus positif.</p>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let team="Navigator",score=0,lives=3,completed=[false,false,false],level=0,step=0,selected=null,matched=[],attempted={};
+const levels=[
+ {title:"Dermaga Segitiga",story:"Tiang layar kapal membentuk segitiga siku-siku. Tingginya 8 m, alasnya 6 m, dan sisi miringnya 10 m. Sudut α berada di antara alas dan sisi miring. Perbaiki layar dengan menghitung perbandingannya.",steps:3},
+ {title:"Kuil Matahari",story:"Gerbang kuil meminta bukti bahwa sin 30° + cos 60° = 1. Cocokkan nilai sudut istimewa untuk menyalakan gerbang.",steps:2},
+ {title:"Tebing Mercusuar",story:"Dari kapal, puncak mercusuar terlihat dengan sudut elevasi 30°. Jarak mendatar kapal ke kaki mercusuar adalah 30√3 meter. Temukan tinggi mercusuar dan arah pulang.",steps:4}
+];
+function show(id){["start","map","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function updateHUD(){$("score").textContent="⭐ "+score;$("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);$("parts").textContent="🧩 "+completed.filter(Boolean).length+"/3"}
+function startGame(){team=$("team").value.trim()||"Navigator";show("map");updateHUD();updateMap()}
+function updateMap(){completed.forEach((v,i)=>{let unlocked=i===0||completed[i-1];$("island"+i).classList.toggle("locked",!unlocked);$("go"+i).disabled=!unlocked||v;$("go"+i).textContent=v?"SELESAI":unlocked?"JELAJAHI":"TERKUNCI"});let p=completed.filter(Boolean).length/3*100;$("progressBar").style.width=p+"%";$("progressText").textContent="Petualangan "+p+"% selesai"}
+function enterLevel(n){if(n>0&&!completed[n-1])return;level=n;step=0;show("game");$("levelTag").textContent="PULAU "+(n+1);$("levelTitle").textContent=levels[n].title;$("story").textContent=levels[n].story;$("feedback").innerHTML="";renderStep()}
+function backToMap(){show("map");updateMap()}
+function renderStep(){selected=null;matched=[];$("feedback").innerHTML="";$("levelBar").style.width=(step/levels[level].steps*100)+"%";if(level===0)renderL1();if(level===1)renderL2();if(level===2)renderL3()}
+function question(title,body){$("challenge").innerHTML=`<div class="question"><h3>${title}</h3>${body}</div>`}
+function triangle(){return `<svg class="triangle" viewBox="0 0 420 230"><path d="M70 185 L340 185 L340 45 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="4"/><path d="M320 185 L320 165 L340 165" fill="none" stroke="#0369a1" stroke-width="3"/><text x="180" y="211" fill="#082f49" font-size="16">6 m (alas)</text><text x="350" y="120" fill="#082f49" font-size="16">8 m</text><text x="185" y="100" fill="#082f49" font-size="16">10 m</text><text x="83" y="178" fill="#b45309" font-size="18">α</text></svg>`}
+function renderL1(){let q=[
+ ["Misi 1 — Tentukan sinus","Berapa nilai sin α?"+triangle(),["4/5","3/5","4/3"],0,"sin α = sisi depan / sisi miring = 8/10 = 4/5."],
+ ["Misi 2 — Tentukan tangen","Berapa nilai tan α?"+triangle(),["3/4","4/3","3/5"],1,"tan α = sisi depan / sisi samping = 8/6 = 4/3."],
+ ["Misi 3 — Pasangkan rumus","Pilih kartu fungsi, lalu pilih definisinya. Setiap pasangan yang tepat akan terkunci.",null,null,"DeMi = depan/miring; SaMi = samping/miring; DeSa = depan/samping."]
+ ];let a=q[step];if(step<2){question(a[0],`<p>${a[1]}</p><div class="choices">${a[2].map((v,i)=>`<button onclick="checkChoice(${i},${a[3]})">${v}</button>`).join("")}</div>`)}else{question(a[0],`<p>${a[1]}</p><div class="cards" id="matchCards">${["sin α","cos α","tan α","Depan / Miring","Samping / Miring","Depan / Samping"].map((v,i)=>`<div class="matchcard" data-i="${i}" onclick="pickMatch(${i})">${v}</div>`).join("")}</div><p class="muted">Pasangkan ketiga fungsi dengan definisinya.</p><button onclick="finishMatch()">PERIKSA PASANGAN</button>`)}}
+function checkChoice(i,correct){if(i===correct)success(level===0?100:100,level===2?null:null);else fail("Belum tepat. Perhatikan kembali sisi depan, samping, dan miring.");}
+function pickMatch(i){let el=document.querySelectorAll(".matchcard")[i];if(el.classList.contains("done"))return;if(selected===null){selected=i;el.classList.add("sel")}else{let first=selected;document.querySelectorAll(".matchcard").forEach(x=>x.classList.remove("sel"));selected=null;let pairs=[[0,3],[1,4],[2,5]];if(pairs.some(p=>p.includes(first)&&p.includes(i)&&first!==i)){matched.push(...[first,i]);document.querySelectorAll(".matchcard").forEach(x=>{if(matched.includes(+x.dataset.i))x.classList.add("done")})}else{el.classList.add("sel");selected=i}}}
+function finishMatch(){if(matched.length===6)success(100);else fail("Belum semua pasangan tepat. Coba cocokkan DeMi, SaMi, dan DeSa.");}
+function renderL2(){if(step===0){question("Misi 1 — Kode gerbang","<p>Buktikan bahwa sin 30° + cos 60° = 1. Pilih nilai yang tepat untuk kedua sudut tersebut.</p><div class='row'><label>sin 30° <select id='v1' class='field'><option value=''>Pilih nilai</option><option>1/2</option><option>√3/2</option><option>1</option></select></label><label>cos 60° <select id='v2' class='field'><option value=''>Pilih nilai</option><option>1/2</option><option>√3/2</option><option>0</option></select></label></div><p>Jumlah keduanya = ? <input id='v3' class='answer' placeholder='hasil'></p><button onclick='checkTemple()'>BUKA GERBANG</button>")}else{let pairs=[["30°","1/2"],["45°","√2/2"],["60°","√3/2"],["90°","1"]];question("Misi 2 — Roda sudut istimewa","<p>Cocokkan sudut dengan nilai sinusnya. Klik satu kartu sudut dan satu kartu nilai.</p><div class='cards' id='templeCards'>"+pairs.map((p,i)=>`<div class='matchcard' data-side='a' data-val='${p[0]}' onclick='templePick(this)'>${p[0]}</div>`).join("")+pairs.map((p,i)=>`<div class='matchcard' data-side='b' data-val='${p[1]}' onclick='templePick(this)'>${p[1]}</div>`).join("")+"</div><p id='templeCount'>Pasangan benar: 0/4</p>")}}
+function checkTemple(){if($("v1").value==="1/2"&&$("v2").value==="1/2"&&$("v3").value.trim()==="1")success(100);else fail("Ingat: sin 30° = 1/2 dan cos 60° = 1/2. Jumlahnya 1.");}
+let templeFirst=null,templeDone=0;
+function templePick(el){if(el.classList.contains("done"))return;if(!templeFirst){templeFirst=el;el.classList.add("sel");return}let a=templeFirst,b=el;templeFirst=null;document.querySelectorAll("#templeCards .matchcard").forEach(x=>x.classList.remove("sel"));if(a!==b&&a.dataset.side!==b.dataset.side){let angle=a.dataset.side==="a"?a.dataset.val:b.dataset.val;let val=a.dataset.side==="b"?a.dataset.val:b.dataset.val;let expected={"30°":"1/2","45°":"√2/2","60°":"√3/2","90°":"1"};if(expected[angle]===val){a.classList.add("done");b.classList.add("done");templeDone++;$("templeCount").textContent=`Pasangan benar: ${templeDone}/4`;if(templeDone===4)success(100)}else{fail("Pasangan belum tepat. Ingat kembali tabel sudut istimewa.")}}}
+function renderL3(){let qs=[
+ ["Misi 1 — Pilih perbandingan","Untuk mencari tinggi mercusuar (sisi depan) dan jarak mendatar (sisi samping), fungsi apa yang digunakan?",["Sinus","Cosinus","Tangen"],2,"Gunakan tangen: sisi depan dibagi sisi samping."],
+ ["Misi 2 — Hitung tinggi","<p>tan 30° = h/(30√3), dan tan 30° = √3/3. Masukkan tinggi mercusuar dalam meter.</p><p>h = <input class='answer' id='heightAnswer' placeholder='meter' type='number'> m</p>",null,null,"h = 30√3 × √3/3 = 30 meter."],
+ ["Misi 3 — Sudut berelasi","Tentukan sin 150°.",["1/2","−1/2","√3/2"],0,"sin(180° − 30°) = sin 30° = 1/2."],
+ ["Misi 4 — Arah kapal","Tentukan cos 120° dan tan 135°.",null,null,"cos 120° = −cos 60° = −1/2. tan 135° = −tan 45° = −1."]
+ ];let a=qs[step];if(step===0||step===2){question(a[0],`<p>${a[1]}</p><div class="choices">${a[2].map((v,i)=>`<button onclick="checkL3Choice(${i},${a[3]})">${v}</button>`).join("")}</div>`)}else if(step===1){question(a[0],a[1]+`<button onclick="checkHeight()">PERIKSA TINGGI</button>`)}else{question(a[0],`<p>${a[1]}</p><div class="row"><label>cos 120° <input id="cos120" class="answer" placeholder="-1/2"></label><label>tan 135° <input id="tan135" class="answer" placeholder="-1"></label></div><button onclick="checkRelations()">KIRIM JAWABAN</button>`)}}
+function checkL3Choice(i,c){if(i===c)success(100);else fail("Coba perhatikan posisi sisi depan dan sisi samping terhadap sudut elevasi.");}
+function checkHeight(){let v=$("heightAnswer").value;if(Number(v)===30)success(100);else fail("Periksa kembali: h = 30√3 × √3/3. Ingat √3 × √3 = 3.");}
+function checkRelations(){let a=$("cos120").value.replace(/\s/g,""),b=$("tan135").value.replace(/\s/g,"");if((a==="-1/2"||a==="−1/2")&&(b==="-1"||b==="−1"))success(100);else fail("Kuadran II: cosinus negatif. Sudut 135° berada di kuadran II sehingga tangennya negatif.");}
+function success(points){score+=points;updateHUD();$("feedback").innerHTML=`<div class="feedback good">✨ Tepat, Navigator! +${points} poin.<br><span class="muted">${explanation()}</span></div>`;step++;if(step>=levels[level].steps){setTimeout(()=>completeLevel(),900)}else{setTimeout(()=>renderStep(),1100)}}
+function explanation(){if(level===0)return ["sin α = 8/10 = 4/5.","tan α = 8/6 = 4/3.","DeMi = depan/miring; SaMi = samping/miring; DeSa = depan/samping."][step-1];if(level===1)return step===1?"sin 30° + cos 60° = 1/2 + 1/2 = 1.":"Nilai sinus sudut istimewa: 30°=1/2, 45°=√2/2, 60°=√3/2, 90°=1.";return ["Tangen = sisi depan/sisi samping.","h = 30√3 × √3/3 = 30 m.","sin 150° = sin 30° = 1/2.","cos 120° = −1/2 dan tan 135° = −1."][step-1]}
+function fail(msg){lives=Math.max(0,lives-1);updateHUD();$("feedback").innerHTML=`<div class="feedback bad">🧭 ${msg}<br>Nyawa tersisa: ${lives}</div>`;if(lives===0)setTimeout(gameOver,800)}
+function showHint(){let hints=["Gunakan DeMi untuk sinus dan DeSa untuk tangen. Sisi depan berhadapan dengan sudut α.","Ingat bahwa sin 30° dan cos 60° masing-masing bernilai 1/2.","Tangen menghubungkan sisi depan dan samping. Sudut 150°, 120°, dan 135° berada di kuadran II."];$("feedback").innerHTML=`<div class="feedback hint">💡 Petunjuk: ${hints[level]}</div>`}
+function completeLevel(){completed[level]=true;score+=50;updateHUD();if(completed.every(Boolean)){victory();return}backToMap();$("progressText").textContent="Pulau selesai! Bagian kompas berhasil dikumpulkan."}
+function gameOver(){ $("endTitle").textContent="GAME OVER";$("endSubtitle").textContent="Kompas belum berhasil diperbaiki";$("endText").textContent="Jangan menyerah, "+team+"! Pelajari kembali Buku Rumus lalu coba lagi."; $("result").innerHTML=`Skor: ${score}<br>Bagian kompas: ${completed.filter(Boolean).length}/3`;show("end")}
+function victory(){ $("endTitle").textContent="VICTORY!";$("endSubtitle").textContent="THE LOST COMPASS FOUND!";let rank=score>=900?"Master Navigator":score>=700?"Expert Navigator":score>=500?"Junior Navigator":"Apprentice Navigator";$("endText").textContent=`Selamat, ${team}! Kalian berhasil memperbaiki kompas dan menemukan jalan pulang.`;$("result").innerHTML=`Kelompok: <b>${team}</b><br>Skor akhir: <b>${score}</b><br>Nyawa tersisa: <b>${lives}/3</b><br>Pulau selesai: <b>3/3</b><br>Predikat: <b>${rank}</b>`;show("end");try{let best=Number(localStorage.getItem("lostCompassBest")||0);if(score>best)localStorage.setItem("lostCompassBest",score)}catch(e){}}
+function showHelp(){alert("PETUNJUK BERMAIN\\n1. Mainkan tiga pulau secara berurutan.\\n2. Diskusikan jawaban bersama empat anggota kelompok.\\n3. Jawaban salah mengurangi satu nyawa.\\n4. Gunakan Buku Rumus dan tombol Petunjuk jika diperlukan.\\n5. Kumpulkan tiga bagian kompas untuk menang.")}
+function openBook(){$("bookModal").classList.remove("hidden")}function closeBook(){$("bookModal").classList.add("hidden")}
+function printResult(){window.print()}
+</script>
+</body>
+</html>
